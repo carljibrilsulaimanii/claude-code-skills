@@ -1,11 +1,13 @@
 <!--
   README.md -- claude-code-skills
   Author:  Jibril Sulaiman
-  Date:    2026-10-14 (updated 2026-11-18: hubspot-page-port added; 2026-11-19: pixel-perfect rule, contrast and spacing audits)
+  Date:    2026-10-14 (updated 2026-11-18: hubspot-page-port added; 2026-11-19: pixel-perfect rule, contrast and spacing audits;
+           2026-11-21: team-claude-integrations-setup added)
   Lives:   Repo root (GitHub).
   What:    Claude Code skills for publishing integration guides, filing tasks,
            scanning Slack for technical issues and matching them to Asana,
            finding past chat sessions,
+           setting up a teammate's Claude Code integrations with shared keys,
            checking funnels, reconciling ad-platform conversions against a CRM,
            auditing UTM attribution from ad click to purchase,
            handling and preventing Stripe disputes and chargebacks,
@@ -30,6 +32,7 @@ These are the ones I use most, with everything specific to my employer removed.
 | [`skills/asana-task/`](skills/asana-task/) | Writes Asana tasks a teammate can pick up cold: which project and owner, a fixed description layout with numbered steps and code blocks at the bottom, and the `html_notes` tags Asana accepts and rejects |
 | [`skills/slack-issue-scan/`](skills/slack-issue-scan/) | Daily scan of your team's Slack for technical issues and anything tied to a CRM, platform or integration task: reads the channels where problems show up, matches each one to open Asana tasks, checks "it's fixed" claims against the live systems, proposes tasks for the gaps, and reports in five sections (broken now, gaps, done but still open, waiting on a decision, covered) |
 | [`skills/search-chat-sessions/`](skills/search-chat-sessions/) | Finds the past Claude Code session where something was asked or decided: turns a half-remembered request into synonym word groups, searches every transcript record type (including messages sent mid-turn and artifact comments, which plain searches miss) with [`find_chat.py`](skills/search-chat-sessions/scripts/find_chat.py), then checks artifacts, claude.ai, Slack and meeting notes before reporting a miss |
+| [`skills/team-claude-integrations-setup/`](skills/team-claude-integrations-setup/) | Walks a teammate who has never used Claude Code through connecting every tool the team uses, one at a time: connectors, Claude in Chrome, and shared API keys handed over through a password manager and pasted into a hidden prompt ([`set-team-secret.ps1`](skills/team-claude-integrations-setup/scripts/set-team-secret.ps1)) so the key never reaches the chat. Checks each one with a single read-only call ([`verify-team-integrations.ps1`](skills/team-claude-integrations-setup/scripts/verify-team-integrations.ps1)) and leaves a `CLAUDE.md` map so later sessions remember what they can reach. Includes an admin guide to reading each key's real scopes and sharing it, and how to install the skill from one pasted prompt. Lessons from a real first setup call are built in |
 | [`skills/hubspot-funnel-qa/`](skills/hubspot-funnel-qa/) | Builds, self-checks and audits HubSpot funnel pages against a spec doc: a 60-entry defect catalogue (clone residue, the hidden second module set, and build and port traps), a full checklist, Stripe payment-link checks, a domain check, rules for saving page edits without breaking the page, a multi-page console crawler with a desktop-vs-mobile diff, contrast and spacing audit scripts, and a page-by-page punch-list template |
 | [`skills/hubspot-page-port/`](skills/hubspot-page-port/) | Ports, migrates or redesigns a page into HubSpot without losing its look: capture the source's backgrounds, fonts, accent words, bold phrases and capitalisation, build by script, and prove it pixel-perfect with a side-by-side compare that lists every difference a visitor would see, including moved blocks and missing photos or videos ([`port-compare.js`](skills/hubspot-page-port/scripts/port-compare.js), or [`page-snapshot.js`](skills/hubspot-page-port/scripts/page-snapshot.js) + [`port_diff.py`](skills/hubspot-page-port/scripts/port_diff.py) across sites) |
 | [`skills/meta-pixel-crm-reconcile/`](skills/meta-pixel-crm-reconcile/) | Reconciles Meta pixel and Conversions API events with HubSpot records (Purchase vs succeeded payments, Lead vs registrations) using matched windows and a three-way comparison, and explains each gap: duplicate senders, browser vs server, inflated CRM records |
@@ -122,6 +125,35 @@ Runs [`list-disputes.mjs`](skills/stripe-chargebacks/scripts/list-disputes.mjs) 
 To add facts about your own business (what you sell, where proof of delivery lives, your
 Stripe settings), create `references/your-business.md` in your copy of the skill and add
 a row for it to the table in its `SKILL.md`. Keep that file out of any public repo.
+
+## Set up team-claude-integrations-setup
+
+Runs in the Claude desktop app's Code tab on Windows (the scripts are PowerShell 5.1 or
+newer).
+
+| Need | Why | Check |
+|---|---|---|
+| Claude desktop app, Code tab, with a working folder chosen | The skill runs there and writes a `CLAUDE.md` map into that folder | The Code tab opens a session in your folder |
+| A password manager the admin shares items from (LastPass free works, item by item) | Keys reach teammates only through it | The teammate sees the shared items after accepting them |
+| Your tools' connectors enabled for your claude.ai organization | Connectors need no key | Customize, Connectors lists them |
+| Claude in Chrome extension (recommended) | Pages no API or connector reaches | Claude can list your open tabs |
+| `curl.exe` (ships with Windows 10 and 11) | The GoHighLevel check must go through curl | `curl.exe --version` |
+
+Before first use, the admin:
+
+1. Fills in the cards in [`integrations.md`](skills/team-claude-integrations-setup/references/integrations.md)
+   and the role sets in [`SKILL.md`](skills/team-claude-integrations-setup/SKILL.md).
+2. Sets the account ids (not secrets) in the config block of
+   [`verify-team-integrations.ps1`](skills/team-claude-integrations-setup/scripts/verify-team-integrations.ps1).
+3. Puts each key in the password manager with its real scopes in the notes, following
+   [`sharing-keys.md`](skills/team-claude-integrations-setup/references/sharing-keys.md)
+   (the admin helper [`copy-team-key.ps1`](skills/team-claude-integrations-setup/scripts/copy-team-key.ps1)
+   copies a key file to the clipboard without showing it).
+4. Optionally publishes the skill as a claude.ai artifact so teammates install it by
+   pasting one prompt: [`publish-as-artifact.md`](skills/team-claude-integrations-setup/references/publish-as-artifact.md).
+
+[`check-team-secrets.ps1`](skills/team-claude-integrations-setup/scripts/check-team-secrets.ps1)
+is the only script Claude runs itself; it shows which keys are set, never their values.
 
 ## Scripts (github-guide-repo)
 
