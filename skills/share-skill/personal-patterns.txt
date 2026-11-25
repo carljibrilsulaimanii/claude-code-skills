@@ -1,0 +1,12 @@
+# personal-patterns.txt -- share-skill
+# Author:  Jibril Sulaiman (with Claude Code)
+# Created: 2026-11-25
+# Lives:   <skills folder>/share-skill/personal-patterns.txt
+# What:    Extra regexes build_share.py reports as WARNINGS (they don't block). One per
+#          line; lines starting with # are comments. Matching is case-insensitive.
+# Why:     Share pages go to coworkers. Your personal accounts, folders and repos
+#          shouldn't ride along. Replace the examples below with your own, uncommented.
+# github\.com/your-personal-username
+# your-personal-username
+# C:[\\/]+YourPersonalFolder\b
+# your-side-business\.com

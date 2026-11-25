@@ -1,0 +1,221 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  Share page for the {{SKILL}} skill.
+  Author:  {{AUTHOR}} (built with the share-skill skill)
+  Created: {{DATE}}
+  Lives:   {{OUT}}\index.html
+  What:    The skill's files are published beside this page under skill/ (files the
+           host won't serve as text carry an extra .txt; skill/manifest.json maps them).
+           A teammate pastes the prompt; their Claude Code fetches the files from this
+           artifact and installs them. The zip button is the fallback.
+  Update:  rebuild with share-skill's build_share.py into the same folder, republish
+           with the full files map, then verify. Do not hand-edit the skill/ files
+           without rebuilding with --no-copy.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: one reading column; a terminal-style prompt card is the focal object, then skill-specific sections, then the install reference. */
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --fg: #17202b;
+    --muted: #556270;
+    --line: #dde2e8;
+    --accent: #2b59c3;
+    --accent-soft: #e6ecfa;
+    --you: #9a5b00;
+    --you-soft: #fbf0de;
+    --warn-fg: #8a3b12;
+    --warn-bg: #fdf1ea;
+    --term-bg: #14191f;
+    --term-fg: #e6edf3;
+    --term-dim: #8b98a5;
+    --code-bg: #eef1f5;
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151a; --surface: #182029; --fg: #e5eaf0; --muted: #9aa7b4; --line: #2a3542;
+      --accent: #7ea3ff; --accent-soft: #1d2a45; --you: #f0b45c; --you-soft: #33281a;
+      --warn-fg: #f3b089; --warn-bg: #33221a; --term-bg: #0b0e12; --term-fg: #e6edf3; --term-dim: #7d8a97;
+      --code-bg: #1c2530;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11151a; --surface: #182029; --fg: #e5eaf0; --muted: #9aa7b4; --line: #2a3542;
+    --accent: #7ea3ff; --accent-soft: #1d2a45; --you: #f0b45c; --you-soft: #33281a;
+    --warn-fg: #f3b089; --warn-bg: #33221a; --term-bg: #0b0e12; --term-fg: #e6edf3; --term-dim: #7d8a97;
+    --code-bg: #1c2530;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-block: 48px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 44px; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; font-weight: 600; }
+  h3 { font-size: 17px; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+  header { display: flex; flex-direction: column; gap: 14px; }
+  .note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; }
+  .note strong { color: inherit; }
+  .small { font-size: 14px; color: var(--muted); }
+
+  .term { background: var(--term-bg); color: var(--term-fg); border-radius: 12px; overflow: hidden; }
+  .term-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #ffffff14; }
+  .term-bar span { font-family: var(--mono); font-size: 12px; color: var(--term-dim); }
+  .term pre { margin: 0; padding: 16px 18px 18px; font-family: var(--mono); font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term pre::before { content: "> "; color: var(--term-dim); }
+  .copy { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--term-bg); background: var(--term-fg); border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .copy:hover { opacity: 0.88; }
+  .dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .ghost { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+  .ghost:disabled { opacity: 0.6; cursor: default; }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  ol.steps > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .num { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; grid-row: span 2; }
+  .step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+  .who { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .who.you { background: var(--you-soft); color: var(--you); }
+  .who.claude { background: var(--accent-soft); color: var(--accent); }
+  .step-body { color: var(--muted); font-size: 15px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .step-body ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .panel p, .panel li { font-size: 15px; color: var(--muted); }
+  .panel ul, .panel ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  .tbl { overflow-x: auto; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  td:first-child { font-family: var(--mono); font-size: 13.5px; }
+  pre.block { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-x: auto; color: var(--fg); }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+  details summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 17px; }
+  details[open] summary { margin-bottom: 12px; }
+  details .inner { display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--muted); min-width: 0; }
+  details .inner ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: minmax(0, 1fr); } .wrap { padding-block: 32px 48px; gap: 36px; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Claude Code skill · {{SKILL}}</div>
+    <h1>{{TITLE}}</h1>
+    <p class="lede">{{SUMMARY}}</p>
+  </header>
+
+  <section aria-labelledby="start">
+    <div class="eyebrow">Start here</div>
+    <h2 id="start">Paste this into Claude Code</h2>
+    <p>Claude installs the skill from this page, then takes it from there.</p>
+    <div class="term">
+      <div class="term-bar"><span>Claude Code prompt</span><button class="copy" type="button" id="copy-prompt">Copy</button></div>
+      <pre id="prompt-text">{{PROMPT}}</pre>
+    </div>
+    <div class="dl-row">
+      <button type="button" class="ghost" id="dl-zip" hidden>Download the skill (.zip)</button>
+      <span class="small" id="dl-status" role="status"></span>
+    </div>
+  </section>
+
+{{CONTENT}}
+
+  <details>
+    <summary>For Claude Code: install steps</summary>
+    <div class="inner">
+      <p>The prompt above carries these steps in the person's own words. They are repeated here for reference.</p>
+      <ol>
+        <li>Fetch the files published with this page using the Artifact tool, <code>action: "read"</code>, this page's URL, and <code>paths</code> set to every <code>published</code> path in <code>skill/manifest.json</code> (read that file first).</li>
+        <li>Save each fetched file under <code>%USERPROFILE%\.claude\skills\{{SKILL}}\</code> (on a Mac, <code>~/.claude/skills/{{SKILL}}/</code>) with its <code>install_as</code> name, creating subfolders as needed. Show the person each path.</li>
+        <li>Read the installed <code>SKILL.md</code> and continue as the person asked.</li>
+      </ol>
+      <p>If the Artifact tool can't fetch the files, ask the person to use <strong>Download the skill (.zip)</strong> above, then run one of these:</p>
+      <pre class="block">Expand-Archive "$env:USERPROFILE\Downloads\{{SKILL}}.zip" "$env:USERPROFILE\.claude\skills" -Force</pre>
+      <pre class="block">unzip -o ~/Downloads/{{SKILL}}.zip -d ~/.claude/skills</pre>
+      <p>Files published with this page (version {{VERSION}}):</p>
+      <pre class="block">{{FILE_LIST}}</pre>
+    </div>
+  </details>
+
+  <footer>
+    <p>{{FOOTER}}</p>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  var SKILL = {{SKILL_JSON}};
+  var FILES = {{FILES_JSON}};
+
+  var copyBtn = document.getElementById('copy-prompt');
+  var promptEl = document.getElementById('prompt-text');
+  copyBtn.addEventListener('click', function () {
+    var text = promptEl.textContent;
+    function selectIt() {
+      var r = document.createRange(); r.selectNodeContents(promptEl);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      copyBtn.textContent = 'Selected, press Ctrl+C';
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        copyBtn.textContent = 'Copied';
+        setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1800);
+      }, selectIt);
+    } catch (e) { selectIt(); }
+  });
+
+  var dlBtn = document.getElementById('dl-zip');
+  var dlStatus = document.getElementById('dl-status');
+  function whenClaude(cb, tries) {
+    if (window.claude && typeof window.claude.use === 'function') return cb();
+    if ((tries || 0) < 25) setTimeout(function () { whenClaude(cb, (tries || 0) + 1); }, 200);
+  }
+  whenClaude(function () {
+    window.claude.use('downloads').then(function (downloads) {
+      if (!downloads || typeof JSZip === 'undefined') return;
+      dlBtn.hidden = false;
+      dlBtn.addEventListener('click', function () {
+        dlBtn.disabled = true; dlStatus.textContent = 'Packing the skill...';
+        var zip = new JSZip();
+        var folder = zip.folder(SKILL);
+        Promise.all(FILES.map(function (f) {
+          return fetch(f[0]).then(function (r) {
+            if (!r.ok) throw new Error('Could not load ' + f[0]);
+            return r.arrayBuffer();
+          }).then(function (buf) { folder.file(f[1], buf); });
+        })).then(function () {
+          return zip.generateAsync({ type: 'blob' });
+        }).then(function (blob) {
+          dlStatus.textContent = 'Confirm the download in the prompt.';
+          return downloads.save({ filename: SKILL + '.zip', data: blob });
+        }).then(function () {
+          dlStatus.textContent = 'Saved. Unzip it into your .claude\\skills folder (commands under "For Claude Code" below).';
+        }).catch(function (err) {
+          var code = err && err.code;
+          dlStatus.textContent = code === 'declined' ? 'Download cancelled.' :
+            code === 'rate_limited' ? 'A download prompt is already open. Try again in a moment.' :
+            'The download did not work here. Paste the prompt into Claude Code instead.';
+        }).then(function () { dlBtn.disabled = false; });
+      });
+    }, function () {});
+  });
+})();
+</script>
