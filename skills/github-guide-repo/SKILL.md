@@ -1,12 +1,13 @@
 ---
 name: github-guide-repo
-description: Create, update or push a public GitHub guide repo that shows someone else how to rebuild an integration you built at work. Use whenever the user asks to make a repo or guide for an integration, push a guide to GitHub, rename a guide repo, or fix a guide README. Covers sourcing from the build chats, screenshots and live code, removing everything that identifies the employer, the click-by-click README standard, the sanitize scan, and the push itself.
+description: Create, update or push a public GitHub guide repo that shows someone else how to rebuild an integration you built at work, and build or refresh the repo ideas list by scanning your work records, inventories, code on disk, platform audit logs and chat history (Claude Code sessions, plus claude.ai chats or another assistant's export when available) for integrations you built and ran. Use whenever the user asks to make a repo or guide for an integration, push a guide to GitHub, rename a guide repo, fix a guide README, asks "what else could be a guide/repo", "scan my chats for repo ideas", or wants the repo ideas list refreshed. Covers the repo ideas list, sourcing from the build chats, screenshots and live code, removing everything that identifies the employer, the click-by-click README standard, the sanitize scan, and the push itself.
 ---
 
 <!--
   SKILL.md -- github-guide-repo
   Author:  Jibril Sulaiman (with Claude Code)
-  Date:    2026-09-29 (generic public version 2026-10-14; updated 2026-11-12: drift check)
+  Date:    2026-09-29 (generic public version 2026-10-14; updated 2026-11-12: drift check;
+           2026-12-03: the repo ideas list procedure, with a chat-history scan)
   Lives:   ~/.claude/skills/github-guide-repo/SKILL.md (user level) or
            <project>/.claude/skills/github-guide-repo/SKILL.md
   What:    The standard for building and pushing public integration guide repos:
@@ -38,6 +39,100 @@ repo.
 
 Keep a table of published repos here (or in the repo list) and update repos in place;
 never create a near-duplicate.
+
+## Dependencies
+
+None of these is required. Use what the environment has, and say in the report which
+sources were skipped and why. The skill must still work in another assistant, or for a
+user who never used claude.ai.
+
+| Optional | Adds | If it's there but broken |
+|---|---|---|
+| A claude.ai connector (the [`claude-ai-connector`](https://github.com/carljibrilsulaimanii/claude-code-to-claude-ai-connector) skill sets one up) | claude.ai build chats for the ideas list and step 1: work done in claude.ai before you used Claude Code lives there | Missing tools, 401/403 or an expired cookie: offer the connector skill and carry on without claude.ai. The user re-exports the cookie; never read or copy it. Run `sync_chats` before reading its cache, and note the counts. |
+| The `capabilities-matrix` skill's `scripts/collect.py` | One corpus of Claude Code sessions and every configured claude.ai cache | The scan script falls back to its own reader. |
+| Another assistant's chat export (ChatGPT, Gemini, a claude.ai data export) | History from outside Claude Code | Convert it to the corpus JSONL shape described in the script header and pass it as `--corpus`. |
+| `gh` CLI signed in, Git, Python 3, Git Bash on Windows | Push, scans and checks | `gh auth login` (the user runs it). |
+
+## Repo ideas list (before step 1)
+
+Use this when the user asks what else could become a guide, to scan their work for repo
+ideas, or to refresh the list. It builds the list only: no repo gets built from it until
+the user picks a row.
+
+### A. Gather every source, read in full
+
+Read each source completely (in chunks, or with a script), not by title or summary. Skip
+any source that doesn't exist here and list it as skipped in the report.
+
+| Source | How | What to pull |
+|---|---|---|
+| **Work records the user names**: weekly or monthly reports, status docs, build logs | Export the whole doc to text (a Drive export includes every tab). Check the date range and say if months are missing. | Everything the user BUILT: scripts, webhooks, custom code, API integrations, custom objects and sync pipelines, bots, redirect and tracking scripts, calendar tools, report automations. Not meetings or campaign ops. |
+| **Systems inventories** (an integrations or systems list) | Read every item | Map every item to where it landed: a candidate row, an existing repo, a fold-in, or not repo material. Keep that mapping as its own section. |
+| **Chat history** | Run [`scripts/find-guide-candidates.py`](scripts/find-guide-candidates.py) (below). Read the top conversations in full: `get_chat` for claude.ai links, the transcript for Code sessions. | Builds with evidence that they ran. If only chat titles are reachable (a pasted project list), use them, and mark those rows "titles only, chat not read". |
+| **Code on disk** | List the working folders two levels deep, plus a "programs on this computer" pass (every script the user wrote: `.py`, `.js`, `.gs`, `.ps1`) | Working code or written guides that match a candidate (this sets readiness), and standalone tools that could be repos of their own. |
+| **Platform audit logs** (your CRM's and automation tools', e.g. HubSpot, GoHighLevel) | Filter to the user's own **build** events over the year: workflows, content, properties, object definitions, integrations. Map workflow ids to name, on/off state, custom code actions and secret names. | Live builds the reports never mention. Workflow custom code stored in the platform counts as build material, so "no code on disk" doesn't block an idea. |
+| **Memory index and notes** | Read the index | Built systems, and decisions on things already skipped or merged |
+
+Chat-history scan:
+
+```bash
+python -I <skill folder>/scripts/find-guide-candidates.py --guides ~/github-guides --ideas ~/github-guides/repo-ideas.md --work-root ~/projects --out <scratch>/guide-candidates.md --doc-rows <scratch>/guide-doc-rows.md
+```
+
+- It reads whatever exists:
+  - the `capabilities-matrix` collector if installed, otherwise its own reader for Claude Code transcripts
+  - each claude.ai cache passed as `--claude-ai-cache` (sync first)
+  - any other export passed as `--corpus`
+- `--work-root` (repeatable) is a folder you keep project code in: code a conversation wrote
+  there that still exists counts as build material. Default: the guides folder's parent.
+- It merges continued sessions and forks, scores build and run evidence, and ranks Claude Code and claude.ai separately.
+- It marks rows a published repo or an existing ideas-list row already covers, and prints which sources it read.
+- `--doc-rows` drafts rows in the list's "Ranked candidates" format, numbered after the highest row. It never edits the list.
+
+The score is a pointer, not a verdict. Drop personal chats, the current session, reports, plans and message drafts.
+
+Cost: scripts first. At most one background helper, only for a long document a script can't parse, briefed with the source paths, the published-repo list to exclude and the row format below. Never fan out.
+
+### B. File every item in exactly one section
+
+| Section | What goes there |
+|---|---|
+| **Ranked candidates** | Only things the sources show were actually built or substantially designed. Ranked by readiness: how much real build material is on disk or in the platform, versus what still has to be pulled from chats, docs or recordings. |
+| **Designed but never built** | Idea-only work, with where it stopped and the source. Don't repo it yet. |
+| **Considered, not repo material** | Ops, campaign, config and analysis work, listed briefly so the user sees it was considered: page builds, connector installs, settings changes, incident response, paid media ops. |
+| **Cross-check sections** | The audit-log table and the inventory mapping, each item tied to a row or marked new. |
+| **Fold into an existing repo** | An idea that extends a published repo becomes a new step or section there, not a new repo. Say which repo. |
+| **Already created** | Published repos, left out of the candidates. Don't change its count unless a repo was created. |
+
+Each candidate row uses these columns:
+
+`# | Proposed repo slug | What it does (generic) | Platforms | Evidence (source + week/date) | Build material available | Status | Notes (overlap, sanitize risk)`
+
+- **Status** is one of: live / built, not deployed / retired / idea only.
+- **Evidence** names the source and its date: a week number, a session id or claude.ai URL, or an audit-log date.
+- **Notes** name any overlap with published repos and the sanitize risk.
+
+Write "What it does" generically. Don't put employer names in it, even though the list itself is private.
+
+### C. Write it into the list
+
+- **Re-read the list first.** Other sessions add to it.
+- Continue the row numbering. Never renumber, remove or rewrite rows you didn't write.
+- Skipped rows keep their **Skipped <date> (user).** note; merged rows keep their "(update)" line.
+- Update the header comment: date, and which sources were added.
+- The list may keep internal ids, so it stays private: never commit it to a guide repo.
+
+### D. Report
+
+In plain language:
+- **What was checked:** each source, its date range, and any gaps (missing months, titles only, a blocked lookup, sources skipped because they don't exist here).
+- **Best next repos:** the top few, each with what it would teach and the proof.
+- **New finds:** from the audit log or chats that the records missed.
+- **Fold-ins:** ideas better added to an existing repo.
+- **Never built:** a one-line count of designed-but-never-built items.
+- **Ask:** which one to build first.
+
+Then build one at a time from step 1.
 
 ## 1. Gather the real build before writing anything
 

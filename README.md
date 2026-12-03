@@ -2,7 +2,8 @@
   README.md -- claude-code-skills
   Author:  Jibril Sulaiman
   Date:    2026-10-14 (updated 2026-11-18: hubspot-page-port added; 2026-11-19: pixel-perfect rule, contrast and spacing audits;
-           2026-11-21: team-claude-integrations-setup added; 2026-11-25: share-skill added)
+           2026-11-21: team-claude-integrations-setup added; 2026-11-25: share-skill added;
+           2026-12-03: github-guide-repo repo ideas list)
   Lives:   Repo root (GitHub).
   What:    Claude Code skills for publishing integration guides, filing tasks,
            scanning Slack for technical issues and matching them to Asana,
@@ -29,7 +30,7 @@ These are the ones I use most, with everything specific to my employer removed.
 
 | Skill | What it does |
 |---|---|
-| [`skills/github-guide-repo/`](skills/github-guide-repo/) | Turns an integration you built into a public, sanitized GitHub guide repo: gathering the build chats, screenshots and live code, removing everything that identifies the employer, a click-by-click README standard, and scripts that check links and scan for leaks before the push |
+| [`skills/github-guide-repo/`](skills/github-guide-repo/) | Builds a ranked list of repo ideas from your work records, inventories, code on disk, platform audit logs and chat history ([`find-guide-candidates.py`](skills/github-guide-repo/scripts/find-guide-candidates.py) ranks every Claude Code session, claude.ai chat or other assistant's export by build-and-ran evidence), then turns a picked integration into a public, sanitized GitHub guide repo: gathering the build chats, screenshots and live code, removing everything that identifies the employer, a click-by-click README standard, and scripts that check links and scan for leaks before the push |
 | [`skills/asana-task/`](skills/asana-task/) | Writes Asana tasks a teammate can pick up cold: which project and owner, a fixed description layout with numbered steps and code blocks at the bottom, and the `html_notes` tags Asana accepts and rejects |
 | [`skills/slack-issue-scan/`](skills/slack-issue-scan/) | Daily scan of your team's Slack for technical issues and anything tied to a CRM, platform or integration task: reads the channels where problems show up, matches each one to open Asana tasks, checks "it's fixed" claims against the live systems, proposes tasks for the gaps, and reports in five sections (broken now, gaps, done but still open, waiting on a decision, covered) |
 | [`skills/search-chat-sessions/`](skills/search-chat-sessions/) | Finds the past Claude Code session where something was asked or decided: turns a half-remembered request into synonym word groups, searches every transcript record type (including messages sent mid-turn and artifact comments, which plain searches miss) with [`find_chat.py`](skills/search-chat-sessions/scripts/find_chat.py), then checks artifacts, claude.ai, Slack and meeting notes before reporting a miss |
