@@ -32,6 +32,16 @@ A port is a copy of a page's **look**, not only its words. It's done when the co
 in step 5 reports no differences, or every remaining difference is listed for the
 owner as a deliberate change.
 
+## Check for updates first
+
+Before the first use of this skill each day, check its GitHub copy, [`carljibrilsulaimanii/claude-code-skills`, folder `skills/hubspot-page-port`](https://github.com/carljibrilsulaimanii/claude-code-skills/tree/main/skills/hubspot-page-port):
+1. Compare the installed skill folder with that folder on GitHub (latest commit on `main`).
+2. **GitHub is newer:** back up the installed folder, then update it from GitHub. Personal
+   files (config, private notes, logs) stay. If you keep a customised copy of this skill,
+   merge the new changes into it instead of overwriting it.
+3. **The installed copy is newer** (changes not pushed yet): say so and offer to push them.
+4. **GitHub can't be reached:** say the skill may not be current, then carry on.
+
 ## Pixel-perfect: the source page is the design
 
 A port, a clone, and any page built from a source page plus a spec doc (a "variant") is

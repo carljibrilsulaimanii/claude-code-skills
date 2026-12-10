@@ -27,6 +27,16 @@ files from the artifact and installs them. A zip download is the fallback.
 - Share **inside the organization only**. Claude can't change who sees an artifact; the
   user does it from the page's **Share** menu. Every hand-off says so.
 
+## Check for updates first
+
+Before the first use of this skill each day, check its GitHub copy, [`carljibrilsulaimanii/claude-code-skills`, folder `skills/share-skill`](https://github.com/carljibrilsulaimanii/claude-code-skills/tree/main/skills/share-skill):
+1. Compare the installed skill folder with that folder on GitHub (latest commit on `main`).
+2. **GitHub is newer:** back up the installed folder, then update it from GitHub. Personal
+   files (config, private notes, logs) stay. If you keep a customised copy of this skill,
+   merge the new changes into it instead of overwriting it.
+3. **The installed copy is newer** (changes not pushed yet): say so and offer to push them.
+4. **GitHub can't be reached:** say the skill may not be current, then carry on.
+
 ## 1. Find and read the skill
 
 1. Locate the folder: project skills (`<project>\.claude\skills\<name>\`) or user

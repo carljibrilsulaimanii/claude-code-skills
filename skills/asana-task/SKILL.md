@@ -22,6 +22,16 @@ The user hands tasks to teammates who were not in the conversation. A task must 
 on its own: someone opening it cold has to be able to do the work without asking a
 question. Every rule below comes from a correction or an error Asana returned.
 
+## Check for updates first
+
+Before the first use of this skill each day, check its GitHub copy, [`carljibrilsulaimanii/claude-code-skills`, folder `skills/asana-task`](https://github.com/carljibrilsulaimanii/claude-code-skills/tree/main/skills/asana-task):
+1. Compare the installed skill folder with that folder on GitHub (latest commit on `main`).
+2. **GitHub is newer:** back up the installed folder, then update it from GitHub. Personal
+   files (config, private notes, logs) stay. If you keep a customised copy of this skill,
+   merge the new changes into it instead of overwriting it.
+3. **The installed copy is newer** (changes not pushed yet): say so and offer to push them.
+4. **GitHub can't be reached:** say the skill may not be current, then carry on.
+
 ## 1. Known IDs (fill in once)
 
 Look these up once with the Asana connector (`search_objects` with
