@@ -1,7 +1,7 @@
 <!--
   readme-standard.md -- the README bar for github-guide-repo
   Author:  Jibril Sulaiman (with Claude Code)
-  Date:    2026-09-29 (generic public version 2026-10-14)
+  Date:    2026-09-29 (generic public version 2026-10-14; 2026-12-14: screenshots in the steps)
   Lives:   skills/github-guide-repo/reference/
   What:    Section order, step format and a copy-paste brief for a writer subagent.
   Why:     Settings summaries were rejected: the setup instructions weren't detailed
@@ -85,6 +85,10 @@ Rules:
   When in doubt, add the step.
 - Exact UI labels go in **bold** or *"quotes"*, copied from screenshots. Anything not
   confirmed gets "(wording may differ)".
+- **Screenshots go in the steps.** Under the sub-step a screen belongs to, embed it from
+  `images/` with descriptive alt text: `![<screen> with <the choice>, details blacked
+  out](images/NN-name.png)`. Personal details are painted over before saving, and each
+  image is opened and checked. Rules in SKILL.md, "Screenshots in the guide".
 - Every input and output table matches the code, name for name.
 - Say which data token group each input comes from (*Enrolled object*,
   *Contact: <label>, Most recently created*, the webhook group).

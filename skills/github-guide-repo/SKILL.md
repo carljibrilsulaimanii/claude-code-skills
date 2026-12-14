@@ -7,7 +7,8 @@ description: Create, update or push a public GitHub guide repo that shows someon
   SKILL.md -- github-guide-repo
   Author:  Jibril Sulaiman (with Claude Code)
   Date:    2026-09-29 (generic public version 2026-10-14; updated 2026-11-12: drift check;
-           2026-12-03: the repo ideas list procedure, with a chat-history scan)
+           2026-12-03: the repo ideas list procedure, with a chat-history scan;
+           2026-12-14: redacted screenshots embedded in the steps)
   Lives:   ~/.claude/skills/github-guide-repo/SKILL.md (user level) or
            <project>/.claude/skills/github-guide-repo/SKILL.md
   What:    The standard for building and pushing public integration guide repos:
@@ -338,9 +339,40 @@ Follow [reference/readme-standard.md](reference/readme-standard.md) exactly. In 
   - Test action, with what success looks like
   - ⚠️ traps from production
   - a closing ✅ **Check:**
+- **Embed screenshots in the guide.** Screenshots aren't only for checking labels: every
+  new guide shows them in its steps. See [Screenshots in the guide](#screenshots-in-the-guide).
 - Where a label couldn't be confirmed from a screenshot, write "(wording may differ)".
   Never invent a quote.
 - The bar is the build chats themselves, not an earlier README.
+
+### Screenshots in the guide
+
+Every new guide ships an `images/` folder, and each step whose screen isn't obvious shows
+its screenshot right under the sub-step it illustrates. Existing guides get screenshots
+when they're next updated.
+
+1. **Pick the shots.** One per screen where the reader chooses something: a picker or
+   dropdown, a form, a settings panel, the success state, and every screen where people
+   get stuck. Skip screens the text already makes plain.
+2. **Get them** from the build's screenshots, the build session's saved browser
+   screenshots, or fresh captures of the live page. A fresh capture must not change
+   anything: stop before any button that submits, agrees to terms or saves.
+3. **Redact by painting over pixels**, then save as a flat PNG (Pillow
+   `ImageDraw.rectangle` with a solid fill, then crop). Never blur, and never ship the
+   original. Cover names, emails, phones, addresses, website values, account and card
+   numbers or masks, ids, tokens and keys, and brand names that reveal someone's own
+   accounts. Crop out key and secret panels entirely, even when masked. Never publish a
+   screenshot of a keys page.
+4. **Check each finished image by eye** (open it), against the redaction list, before
+   it's committed. The sanitize scan can't read pixels.
+5. **Embed it** under its sub-step with alt text that says what it shows and that
+   details are blacked out, e.g.
+   `![Plaid "Your accounts" screen with the Continue button, account details blacked out](images/08-your-accounts.png)`.
+   Name files `NN-what-it-shows.png` in step order.
+6. **List `images/`** in "What's in this repo", described as screenshots with personal
+   details blacked out.
+
+Example: [claude-code-to-plaid-connector](https://github.com/carljibrilsulaimanii/claude-code-to-plaid-connector).
 
 ## 4. Verify before committing
 
@@ -383,7 +415,11 @@ Run every check; don't skip any:
    block sits in a list: ``Runs [`scripts/x.mjs`](scripts/x.mjs).`` Check matches by
    hand: `npm run send` also matches `npm run send-batch`, and "Next: npm run x" in
    console *output* is not a command.
-7. When splicing drafts, anchor on headings at the **start of a line**
+7. **Screenshots:** every `images/` path the README links exists, every PNG in `images/`
+   is linked, and you've opened each one and checked it against the redaction list in
+   [Screenshots in the guide](#screenshots-in-the-guide). Binary-file hits in the
+   sanitize scan are noise from image bytes; the eye check is what counts.
+8. When splicing drafts, anchor on headings at the **start of a line**
    (`'\n## Heading'`). Drafts often quote the headings inside an HTML comment, and a
    plain `index()` matches the comment instead.
 
